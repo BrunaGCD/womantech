@@ -297,6 +297,7 @@ function carregarFase(indice) {
   carro = carroNaLargada(faseAtual);
   sinais = sortearSinais().map(Number);
   mostrarComandosDaFase();                                       // os botões chegam aos poucos, fase a fase
+  if (palcoAtual) enquadrarMundo(palcoAtual);                    // cada pista ocupa um pedaço da grade: a câmera do celular muda
   esvaziarPrograma();                                            // fase nova, fita vazia
   execucaoMudou();
   desenharTudo();
@@ -304,6 +305,46 @@ function carregarFase(indice) {
   montarTrilha();
   mostrarDica();                                                 // toda fase abre com a dica
 }
+
+// -------------------------------------------------------------------------------------------------
+//                                    TELA INICIAL E TELA CHEIA
+// -------------------------------------------------------------------------------------------------
+// No celular e no tablet, o toque em "Jogar" já põe o jogo em tela cheia (o navegador só deixa entrar
+// em tela cheia num toque da pessoa). No Android, ainda trava a tela deitada. No iPhone não existe tela
+// cheia para site: lá o jogo some com a moldura quando é adicionado à Tela de Início (ver README).
+const botaoTelaCheia = document.getElementById("botaoTelaCheia");
+const podeTelaCheia = Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const emTelaCheia = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
+async function entrarEmTelaCheia() {
+  const pagina = document.documentElement;
+  try {
+    await (pagina.requestFullscreen ? pagina.requestFullscreen({ navigationUI: "hide" }) : pagina.webkitRequestFullscreen());
+    await screen.orientation.lock("landscape");    // só funciona em tela cheia, e só em alguns aparelhos
+  }
+  catch (erro) { /* navegador que não deixa: o jogo segue com a moldura */ }
+}
+
+function sairDaTelaCheia() {
+  (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+}
+
+function telaCheiaMudou() {
+  const rotulo = emTelaCheia() ? "Sair da tela cheia" : "Tela cheia";
+  botaoTelaCheia.title = rotulo;
+  botaoTelaCheia.setAttribute("aria-label", rotulo);
+}
+
+botaoTelaCheia.hidden = !podeTelaCheia;    // iPhone: o navegador não deixa, então o botão nem aparece
+botaoTelaCheia.addEventListener("click", () => emTelaCheia() ? sairDaTelaCheia() : entrarEmTelaCheia());
+document.addEventListener("fullscreenchange", telaCheiaMudou);
+document.addEventListener("webkitfullscreenchange", telaCheiaMudou);
+
+document.getElementById("botaoJogar").addEventListener("click", () => {
+  document.getElementById("inicio").hidden = true;
+  if (podeTelaCheia && matchMedia("(pointer: coarse)").matches) entrarEmTelaCheia();    // tela de toque: celular e tablet
+  botoesDaPaleta.andar.focus({ preventScroll: true });                                  // quem joga pelo teclado começa pelo primeiro comando
+});
 
 montarPaleta();
 carregarFase(0);

@@ -19,17 +19,34 @@ const ALTURA_DO_MUNDO = LINHAS * T;            // 800
 // O canvas cobre a tela do jogo toda, de qualquer tamanho. A grade 16 x 10 é desenhada no retângulo do
 // palco (o espaço que a HUD deixa livre), na maior escala que cabe; em volta, o gramado continua por baixo
 // dos botões. Todo o desenho usa unidades do mundo e a escala é aplicada uma vez só, em aplicarEnquadramento.
+// Câmera: em tela pequena (celular), a grade inteira deixaria a casa minúscula; aí o enquadramento mostra
+// só a área da pista, com uma casa de folga (cabem a bandeira e os postes dos semáforos). Sem gesto nenhum.
 let enquadramento = { pixelsPorPonto: 1, escala: 1, x: 0, y: 0 };
+let palcoAtual = null;     // o último palco recebido: a troca de fase reenquadra nele
+const CASA_MINIMA = 30;    // pixels de tela: abaixo disso, a câmera aproxima
+
+function areaDaPista(fase) {
+  const casas = [...fase.pista].map(chave => chave.split(",").map(Number));    // [c, r] de cada casa de pista
+  const c0 = Math.min(...casas.map(([c]) => c)) - 1;                           // uma casa de folga em volta
+  const c1 = Math.max(...casas.map(([c]) => c)) + 1;
+  const r0 = Math.min(...casas.map(([, r]) => r)) - 1;
+  const r1 = Math.max(...casas.map(([, r]) => r)) + 1;
+  return { x: c0 * T, y: r0 * T, largura: (c1 - c0 + 1) * T, altura: (r1 - r0 + 1) * T };
+}
 
 function enquadrarMundo(palco) {
-  const pixelsPorPonto = Math.min(window.devicePixelRatio || 1, 2);                    // nítido em tela de celular; acima de 2 só pesa
-  tela.width = Math.round(tela.clientWidth * pixelsPorPonto);                          // tamanho real em pixels, não o do CSS
+  palcoAtual = palco;
+  const pixelsPorPonto = Math.min(window.devicePixelRatio || 1, 2);                      // nítido em tela de celular; acima de 2 só pesa
+  tela.width = Math.round(tela.clientWidth * pixelsPorPonto);                            // tamanho real em pixels, não o do CSS
   tela.height = Math.round(tela.clientHeight * pixelsPorPonto);
-  const escalaQueCabe = Math.min(palco.width / LARGURA_DO_MUNDO, palco.height / ALTURA_DO_MUNDO);
-  const casaEmPixels = Math.max(1, Math.floor(T * escalaQueCabe * pixelsPorPonto));    // casa com número inteiro de pixels: bordas nítidas
+  const casaComAGradeInteira = T * Math.min(palco.width / LARGURA_DO_MUNDO, palco.height / ALTURA_DO_MUNDO);
+  const aproximar = casaComAGradeInteira < CASA_MINIMA && faseAtual;                     // faseAtual: jogo.js
+  const area = aproximar ? areaDaPista(faseAtual) : { x: 0, y: 0, largura: LARGURA_DO_MUNDO, altura: ALTURA_DO_MUNDO };
+  const escalaQueCabe = Math.min(palco.width / area.largura, palco.height / area.altura);
+  const casaEmPixels = Math.max(1, Math.floor(T * escalaQueCabe * pixelsPorPonto));      // casa com número inteiro de pixels: bordas nítidas
   const escala = casaEmPixels / (T * pixelsPorPonto);
-  const x = palco.left + (palco.width - LARGURA_DO_MUNDO * escala) / 2;                // centraliza a grade no palco
-  const y = palco.top + (palco.height - ALTURA_DO_MUNDO * escala) / 2;
+  const x = palco.left + (palco.width - area.largura * escala) / 2 - area.x * escala;    // centraliza a área no palco
+  const y = palco.top + (palco.height - area.altura * escala) / 2 - area.y * escala;
   enquadramento = { pixelsPorPonto, escala, x: Math.round(x * pixelsPorPonto) / pixelsPorPonto, y: Math.round(y * pixelsPorPonto) / pixelsPorPonto };    // canto da grade num pixel inteiro
 }
 
