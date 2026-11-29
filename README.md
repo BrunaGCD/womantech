@@ -8,6 +8,11 @@ graça do jogo está em descobrir a lista certa.
 O jogo abre no navegador (o programa que você usa para entrar na internet, como o Chrome, o Safari ou
 o Edge), então não precisa instalar nada.
 
+## Para quem vai aplicar a oficina
+
+O passo a passo da oficina, com o que falar em cada fase e a solução de todas elas, está no
+[ROTEIRO.md](ROTEIRO.md).
+
 ## Como abrir o jogo
 
 ### No computador
