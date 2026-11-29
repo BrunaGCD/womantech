@@ -26,9 +26,13 @@ function carroNaLargada(fase) {
   };
 }
 
+const inicio = document.getElementById("inicio");
+const cenarioDaCapa = gerarCenario(PAISAGEM_DA_CAPA, 2026);
+
 function desenharTudo() {
+  if (!inicio.hidden) return desenharPaisagem(cenarioDaCapa);    // tela inicial: sem pista e sem carro
   desenharMundo(faseAtual, cenarioAtual, sinais);
-  desenharCarro(carro);    // por último, por cima de tudo
+  desenharCarro(carro);                                          // por último, por cima de tudo
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -189,9 +193,9 @@ function mostrarDica() {
 // metas: no máximo a meta de instruções e, em fase com semáforo, chegar em todas as possibilidades.
 // teste: o resumo do teste das possibilidades ({ acertos, total }), ou null se a fase só tem uma.
 function mostrarResultado(resultado, teste) {
-  if (resultado === "saiu") mostrarMensagem("resultado", "<b>O carro saiu da pista 🙂</b> Ele fez exatamente o que você mandou.");
-  if (resultado === "furou") mostrarMensagem("resultado", "<b>O carro passou da faixa no vermelho.</b> Na casa do sinal dá para virar e esperar. Passar da faixa, só no verde.");
-  if (resultado === "acabou") mostrarMensagem("resultado", "<b>O programa acabou antes da chegada.</b>");
+  if (resultado === "saiu") mostrarMensagem("resultado", "<b>O carro saiu da pista.</b> Ele seguiu o programa direitinho, então o erro está em algum comando.");
+  if (resultado === "furou") mostrarMensagem("resultado", "<b>O carro passou da faixa no vermelho.</b> Na casa do sinal ele pode virar e esperar, mas só pode passar da faixa com o verde.");
+  if (resultado === "acabou") mostrarMensagem("resultado", "<b>O programa acabou antes de o carro chegar.</b> Falta comando para o resto do caminho.");
   if (resultado !== "chegou") return;
   const usadas = contarInstrucoes(programa);
   const naMeta = usadas <= faseAtual.meta;
@@ -199,16 +203,14 @@ function mostrarResultado(resultado, teste) {
   if (naMeta && emTodas) {
     estrelasGanhas[indiceDaFase] = true;
     montarTrilha();                                                           // a estrela aparece e a próxima fase se libera
-    const possibilidades = teste ? ", e funcionou nas " + teste.total + " possibilidades" : "";
-    mostrarMensagem("resultado", "<b>Fase concluída!</b> " + usadas + " instruções, dentro da meta" + possibilidades + ".");
+    const possibilidades = teste ? ", e ele funcionou nas " + teste.total + " possibilidades de sinal" : "";
+    mostrarMensagem("resultado", "<b>Fase concluída!</b> O programa usou " + usadas + " instruções (a meta era " + faseAtual.meta + ")" + possibilidades + ".");
     mostrarChamada(indiceDaFase < FASES.length - 1 ? botaoProxima : null);    // na última fase não há para onde ir
     return;
   }
-  const faltas = [];                                                          // o que falta para passar de fase
-  if (!emTodas) faltas.push("Funcionou em " + teste.acertos + " das " + teste.total + " possibilidades.");
-  if (!naMeta) faltas.push((emTodas ? "" : "E ") + "para passar de fase, use no máximo " + faseAtual.meta + " instruções (você usou " + usadas + ").");
-  const titulo = emTodas ? "Chegou!" : "Chegou, mas foi sorte!";
-  mostrarMensagem("resultado", "<b>" + titulo + "</b> " + faltas.join(" ").replace(/^para/, "Para"));
+  const meta = "para passar de fase, o programa pode ter no máximo " + faseAtual.meta + " instruções (o seu tem " + usadas + ")";    // o que falta para passar
+  if (emTodas) mostrarMensagem("resultado", "<b>Chegou!</b> Mas " + meta + ".");
+  else mostrarMensagem("resultado", "<b>Chegou, mas foi sorte!</b> O programa funcionou em " + teste.acertos + " das " + teste.total + " possibilidades de sinal" + (naMeta ? "." : ", e " + meta + "."));
 }
 
 botaoProxima.addEventListener("click", () => carregarFase(indiceDaFase + 1));
@@ -274,7 +276,7 @@ document.getElementById("interruptorLiberar").addEventListener("click", evento =
 document.getElementById("interruptorTutorial").addEventListener("click", evento => {
   tutorialLigado = !tutorialLigado;
   evento.currentTarget.setAttribute("aria-checked", String(tutorialLigado));
-  if (tutorialLigado) {                                     // religou: o tour aparece na hora
+  if (tutorialLigado) {                                     // religou: o tour aparece na hora, com os comandos desta fase
     configuracoes.close();
     comecarTutorial();
   }
@@ -283,7 +285,11 @@ interruptorDicas.addEventListener("click", () => {
   dicasLigadas = !dicasLigadas;
   interruptorDicas.setAttribute("aria-checked", String(dicasLigadas));
   botaoDica.hidden = !dicasLigadas;
-  if (!dicasLigadas && conteudoDaMensagem === "dica") esconderMensagem();
+  if (dicasLigadas) {                                       // ligou: o painel fecha e a dica desta fase já aparece
+    configuracoes.close();
+    mostrarDica();
+  }
+  else if (conteudoDaMensagem === "dica") esconderMensagem();
 });
 
 // -------------------------------------------------------------------------------------------------
@@ -325,22 +331,22 @@ botaoLimpar.addEventListener("click", () => {
 //                                          CARGA DA FASE
 // -------------------------------------------------------------------------------------------------
 function carregarFase(indice) {
-  interromperExecucao();                                                      // trocar de fase no meio de uma execução para tudo
+  interromperExecucao();                                         // trocar de fase no meio de uma execução para tudo
   indiceDaFase = indice;
-  linhaDaTrilha = Math.floor(indice / FASES_POR_LINHA);                       // a trilha mostra a linha da fase aberta
+  linhaDaTrilha = Math.floor(indice / FASES_POR_LINHA);          // a trilha mostra a linha da fase aberta
   faseAtual = lerMapa(FASES[indice]);
-  cenarioAtual = gerarCenario(faseAtual, 1000 + indice * 77);                 // semente por fase: mesmo cenário sempre
+  cenarioAtual = gerarCenario(faseAtual, 1000 + indice * 77);    // semente por fase: mesmo cenário sempre
   carro = carroNaLargada(faseAtual);
   sinais = sortearSinais().map(Number);
-  mostrarComandosDaFase();                                                    // os botões chegam aos poucos, fase a fase
-  if (palcoAtual) enquadrarMundo(palcoAtual);                                 // cada pista ocupa um pedaço da grade: a câmera do celular muda
-  esvaziarPrograma();                                                         // fase nova, fita vazia
+  mostrarComandosDaFase();                                       // os botões chegam aos poucos, fase a fase
+  if (palcoAtual) enquadrarMundo(palcoAtual);                    // cada pista ocupa um pedaço da grade: a câmera do celular muda
+  esvaziarPrograma();                                            // fase nova, fita vazia
   execucaoMudou();
   desenharTudo();
   programaMudou();
   montarTrilha();
-  mostrarDica();                                                              // toda fase abre com a dica (se as dicas estiverem ligadas)
-  if (document.getElementById("inicio").hidden) apresentarComandosNovos();    // comando que aparece pela primeira vez: passo do tutorial
+  mostrarDica();                                                 // toda fase abre com a dica (se as dicas estiverem ligadas)
+  if (inicio.hidden) apresentarComandosNovos();                  // comando que aparece pela primeira vez: passo do tutorial
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -378,7 +384,8 @@ document.addEventListener("fullscreenchange", telaCheiaMudou);
 document.addEventListener("webkitfullscreenchange", telaCheiaMudou);
 
 document.getElementById("botaoJogar").addEventListener("click", () => {
-  document.getElementById("inicio").hidden = true;
+  inicio.hidden = true;
+  desenharTudo();                                                                       // a pista da fase 1 aparece
   if (podeTelaCheia && matchMedia("(pointer: coarse)").matches) entrarEmTelaCheia();    // tela de toque: celular e tablet
   botoesDaPaleta.andar.focus({ preventScroll: true });                                  // quem joga pelo teclado começa pelo primeiro comando
   comecarTutorial();

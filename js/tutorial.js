@@ -8,23 +8,23 @@
 "use strict";
 
 const PASSOS_DO_COMECO = [
-  { alvo: () => document.getElementById("palco"), texto: "Leve o carro até a bandeira. Ele faz exatamente o que você mandar, nem mais nem menos." },
-  { alvo: () => document.getElementById("paleta"), texto: "Estes são os comandos. Clique num deles para colocá-lo no seu programa." },
-  { alvo: () => document.getElementById("fita"), texto: "Aqui fica o seu programa, que roda da esquerda para a direita. Clique numa peça para tirá-la." },
-  { alvo: () => document.getElementById("medidor"), texto: "A meta: para passar de fase, use no máximo este tanto de instruções." },
-  { alvo: () => document.querySelector(".acoes"), texto: "O botão rosa roda o programa. Em cima dele: voltar o carro para a largada e apagar o programa." },
-  { alvo: () => document.getElementById("trilha"), texto: "As fases. A próxima se libera quando você passa desta." },
-  { alvo: () => document.getElementById("botaoConfiguracoes"), texto: "Nas configurações dá para ligar as <b>dicas</b> de cada fase e desligar este tutorial." },
+  { alvo: () => document.getElementById("palco"), texto: "O objetivo é levar o carro até a bandeira, e ele só faz o que você mandar, na ordem em que você mandar." },
+  { alvo: () => document.getElementById("paleta"), texto: "Esses são os comandos: é só clicar em um deles para colocá-lo no seu programa." },
+  { alvo: () => document.getElementById("fita"), texto: "Aqui fica o seu programa, que o carro segue da esquerda para a direita. Para tirar uma peça, é só clicar nela." },
+  { alvo: () => document.getElementById("medidor"), texto: "Aqui fica quantas instruções você já usou e, depois da barra, a meta da fase: para passar, você não pode usar mais do que ela." },
+  { alvo: () => document.querySelector(".acoes"), texto: "O botão rosa roda o programa, e os dois de cima dele servem para voltar o carro para a largada e para apagar o programa inteiro." },
+  { alvo: () => document.getElementById("trilha"), texto: "Essas são as fases, e a próxima só libera quando você passar desta." },
+  { alvo: () => document.getElementById("botaoConfiguracoes"), texto: "<b>Travou numa fase?</b> Aqui na engrenagem dá para ligar as <b>dicas</b>, que começam desligadas (cada fase tem a sua). Também é por aqui que dá para desligar este tutorial.", importante: true },
 ];
 
 const PASSOS_DE_COMANDO = {    // por comando: mostrados na primeira fase em que ele aparece
   repetir: [
-    { alvo: () => botoesDaPaleta.repetir, texto: "Comando novo: <b>Repetir</b>. Ele roda várias vezes o que estiver dentro dele. O − e o + mudam quantas." },
+    { alvo: () => botoesDaPaleta.repetir, texto: "Comando novo: <b>Repetir</b>. Ele roda o que estiver dentro dele quantas vezes você escolher no − e no +." },
   ],
   se: [
-    { alvo: () => botoesDaPaleta.se, texto: "Comando novo: <b>Se</b>. Se o sinal estiver vermelho, o carro faz o que está no primeiro lado; senão, o do segundo." },
-    { alvo: () => botoesDaPaleta.esperar, texto: "E agora o <b>Esperar</b> serve: o carro fica parado um passo, e o sinal troca de cor." },
-    { alvo: () => document.getElementById("palco"), texto: "Furar o sinal é passar da <b>faixa</b> no chão com o vermelho aceso. Virar e esperar na casa do sinal pode." },
+    { alvo: () => botoesDaPaleta.se, texto: "Comando novo: <b>Se</b>. Ele olha o sinal da casa onde o carro está, e só faz o que está dentro dele se o sinal estiver vermelho." },
+    { alvo: () => botoesDaPaleta.esperar, texto: "Agora o <b>Esperar</b> tem uso: ele deixa o carro parado por um passo, e nesse tempo o sinal troca de cor." },
+    { alvo: () => document.getElementById("palco"), texto: "Furar o sinal é passar da <b>faixa</b> no chão com o vermelho aceso, então virar e esperar na casa do sinal não tem problema." },
   ],
 };
 
@@ -48,6 +48,7 @@ function mostrarTutorial(passos) {
 function mostrarPassoDoTutorial() {
   const ultimo = passoDoTutorial === passosDoTutorial.length - 1;
   document.getElementById("tutorialTexto").innerHTML = passosDoTutorial[passoDoTutorial].texto;
+  tutorial.classList.toggle("importante", Boolean(passosDoTutorial[passoDoTutorial].importante));    // balão maior e contorno pulsando
   document.getElementById("tutorialContagem").textContent = passosDoTutorial.length > 1 ? (passoDoTutorial + 1) + " / " + passosDoTutorial.length : "";
   botaoTutorialProximo.querySelector(".seguir").style.display = ultimo ? "none" : "";    // no último passo, a seta vira um ✓
   botaoTutorialProximo.querySelector(".entendi").style.display = ultimo ? "" : "none";
@@ -81,17 +82,22 @@ function fecharTutorial() {
   if (tutorial.open) tutorial.close();
 }
 
+// Os passos dos comandos desta fase que a jogadora ainda não viu. Com o tutorial desligado nada conta
+// como visto: quem religa vê o que perdeu.
+function passosDosComandosNovos() {
+  const novos = faseAtual.comandos.filter(tipo => !comandosApresentados.has(tipo));
+  novos.forEach(tipo => comandosApresentados.add(tipo));
+  return novos.flatMap(tipo => PASSOS_DE_COMANDO[tipo] || []);
+}
+
 // Começo do jogo (botão Jogar) ou tutorial religado nas configurações: o tour inteiro.
 function comecarTutorial() {
-  faseAtual.comandos.forEach(tipo => comandosApresentados.add(tipo));
-  if (tutorialLigado) mostrarTutorial(PASSOS_DO_COMECO);
+  if (tutorialLigado) mostrarTutorial([...PASSOS_DO_COMECO, ...passosDosComandosNovos()]);
 }
 
 // Fase nova: os passos dos comandos que aparecem pela primeira vez.
 function apresentarComandosNovos() {
-  const novos = faseAtual.comandos.filter(tipo => !comandosApresentados.has(tipo));
-  novos.forEach(tipo => comandosApresentados.add(tipo));
-  if (tutorialLigado) mostrarTutorial(novos.flatMap(tipo => PASSOS_DE_COMANDO[tipo] || []));
+  if (tutorialLigado) mostrarTutorial(passosDosComandosNovos());
 }
 
 botaoTutorialProximo.addEventListener("click", () => {

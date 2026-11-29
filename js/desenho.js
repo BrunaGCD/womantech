@@ -480,6 +480,16 @@ function desenharCarro(carro) {
 // -------------------------------------------------------------------------------------------------
 //                                          MUNDO INTEIRO
 // -------------------------------------------------------------------------------------------------
+// Tela inicial: só o gramado, as árvores e as flores. A pista da fase 1 aparecia cortada atrás do cartão.
+const PAISAGEM_DA_CAPA = { pista: new Set(), semaforos: [], chegada: { c: -9, r: -9 } };    // uma "fase" sem pista; a chegada fora da grade não reserva lugar
+
+function desenharPaisagem(cenario) {
+  aplicarEnquadramento();
+  desenharGramado(cenario.manchas);
+  desenharCenario(cenario.itensDaMoldura);
+  desenharCenario(cenario.itens);
+}
+
 function desenharMundo(fase, cenario, sinais) {
   aplicarEnquadramento();                     // escala e posição da grade; vale também para o carro, desenhado depois
   desenharGramado(cenario.manchas);           // de baixo para cima: o que vem depois cobre o que veio antes

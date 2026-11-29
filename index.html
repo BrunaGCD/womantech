@@ -248,8 +248,7 @@ button:focus-visible{outline:3px solid var(--hud-texto); outline-offset:3px}
 
 /* ---------- blocos Repetir e Se na fita ---------- */
 /* Tudo numa linha só: a cabeça (o ícone, que remove o bloco como uma peça),
-   o contador e o corpo, que é um compartimento igual à fita, com as peças um pouco menores. O Se tem
-   dois corpos lado a lado, "então" e "senão", separados pela marca do sinal verde. */
+   o contador (só no Repetir) e o corpo, que é um compartimento igual à fita, com as peças um pouco menores. */
 .bloco{
   --lado:calc(var(--u) * .86);
   flex:none; display:flex; align-items:center; gap:calc(var(--u) * .05);
@@ -276,8 +275,6 @@ button:focus-visible{outline:3px solid var(--hud-texto); outline-offset:3px}
 .corpo .bloco{--u:calc(var(--u-raiz) * .8)}
 .corpo .corpo .bloco{--u:calc(var(--u-raiz) * .64)}
 .corpo > .bloco{margin-block:2px}       /* um respiro entre o bloco encaixado e a borda do corpo */
-.marca{display:grid; place-items:center; width:calc(var(--u) * .36); font-size:calc(var(--u) * .3)}    /* mesmo tamanho do ícone da cabeça */
-.marca .icone{filter:drop-shadow(var(--sombra-letra))}
 
 /* durante a execução o console escurece inteiro e não aceita clique nem teclado (inert). Fica aceso só o
    caminho até a peça da vez: escurece o maior pedaço que não a contém, nunca um dentro do outro (o
@@ -360,7 +357,11 @@ button:focus-visible{outline:3px solid var(--hud-texto); outline-offset:3px}
 .balao .linha{display:flex; align-items:center; gap:var(--folga)}
 .balao .contagem{flex:1; margin-left:calc(var(--folga) * .5); opacity:.7; font-variant-numeric:tabular-nums}
 .balao .principal{--lado:calc(var(--u) * .6)}        /* do tamanho dos utilitários */
-@media (prefers-reduced-motion:reduce){.destaque{transition:none}}
+/* o passo das dicas não pode passar batido: letra maior, balão com contorno rosa e o contorno do alvo pulsando */
+.importante .balao{font-size:calc(var(--texto-corpo) * 1.2); box-shadow:0 0 0 3px var(--estado-ativo)}
+.importante .destaque{animation:pulsar 1s ease-in-out infinite}
+@keyframes pulsar{50%{box-shadow:0 0 0 9px var(--estado-ativo), 0 0 0 200vmax rgba(20,10,20,.72)}}
+@media (prefers-reduced-motion:reduce){.destaque{transition:none}.importante .destaque{animation:none}}
 
 /* ---------- configurações ---------- */
 .painel{

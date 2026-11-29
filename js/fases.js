@@ -16,7 +16,7 @@ const FASES = [
   {
     meta: 7, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar"],
-    dica: "Cada casa da pista precisa do seu próprio <b>Andar</b>. Clique 7 vezes.",
+    dica: "Cada <b>Andar</b> leva o carro uma casa para frente, então conte quantas casas tem até a bandeira.",
     mapa: [
       "................",
       "................",
@@ -33,7 +33,7 @@ const FASES = [
   {
     meta: 11, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar"],
-    dica: "<b>Esquerda</b> e <b>direita</b> são do carro, não da tela. Repare para que lado ele está virado.",
+    dica: "A <b>esquerda</b> e a <b>direita</b> são as do carro, não as da tela, então olhe para onde ele está virado antes de escolher.",
     mapa: [
       "................",
       "................",
@@ -50,7 +50,7 @@ const FASES = [
   {
     meta: 2, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir"],
-    dica: "Doze <b>Andar</b> funcionam. Mas dá para fazer a mesma coisa com 2 instruções usando <b>Repetir</b>.",
+    dica: "Doze <b>Andar</b> funcionam, mas o <b>Repetir</b> faz a mesma coisa com 2 instruções: ele roda o que estiver dentro dele quantas vezes você mandar.",
     mapa: [
       "................",
       "................",
@@ -67,7 +67,7 @@ const FASES = [
   {
     meta: 5, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir"],
-    dica: "Procure o trecho que se repete. Um <b>Repetir</b> pode guardar mais de um comando dentro.",
+    dica: "Procure o trecho que se repete na pista, já que um <b>Repetir</b> pode guardar mais de um comando dentro dele.",
     mapa: [
       "................",
       "................",
@@ -84,7 +84,7 @@ const FASES = [
   {
     meta: 8, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir"],
-    dica: "Três retas e duas curvas. Use um <b>Repetir</b> para cada reta.",
+    dica: "São três retas e duas curvas, então dá para usar um <b>Repetir</b> em cada reta.",
     mapa: [
       "................",
       "................",
@@ -101,7 +101,7 @@ const FASES = [
   {
     meta: 18, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "se"],
-    dica: "Não dá para saber a cor do sinal antes de o carro chegar. Em cada semáforo, use <b>Se</b> para ele decidir na hora.",
+    dica: "Só dá para saber a cor do sinal quando o carro chega nele, então coloque um <b>Se</b> em cada semáforo para ele olhar na hora.",
     mapa: [
       "................",
       "................",
@@ -118,7 +118,7 @@ const FASES = [
   {
     meta: 4, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir", "se"],
-    dica: "A mesma pista, agora com <b>Repetir</b>. E se o carro perguntar a cor em toda casa? O <b>Se</b> também tem um lado para o verde.",
+    dica: "É a mesma pista da fase 6, agora com <b>Repetir</b>. Numa casa sem semáforo o <b>Se</b> não faz nada, então não tem problema ele olhar o sinal em toda casa.",
     mapa: [
       "................",
       "................",
@@ -135,7 +135,7 @@ const FASES = [
   {
     meta: 11, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir", "se"],
-    dica: "Dois semáforos: pergunte a cor em cada um. Parado no sinal, todo passo troca a cor, até <b>Virar</b>.",
+    dica: "São dois semáforos, e em cada um o carro precisa olhar o sinal. Enquanto ele está parado na casa do sinal, a cor troca a cada passo (virar também conta como passo).",
     mapa: [
       "................",
       "................",
@@ -153,7 +153,7 @@ const FASES = [
   {
     meta: 7, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir", "se"],
-    dica: "Uma escada de degraus maiores. Monte um degrau e repita.",
+    dica: "É uma escada com degraus maiores, então monte um degrau só e coloque ele dentro de um <b>Repetir</b>.",
     mapa: [
       "................",
       "................",
@@ -170,7 +170,7 @@ const FASES = [
   {
     meta: 10, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir", "se"],
-    dica: "Dois caminhos. O mais curto nem sempre é o que gasta menos instruções.",
+    dica: "Tem dois caminhos até a bandeira, e o mais curto nem sempre é o que gasta menos instruções.",
     mapa: [
       "................",
       "................",
@@ -187,7 +187,7 @@ const FASES = [
   {
     meta: 13, dir: 2,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir", "se"],
-    dica: "Desce, anda, sobe, anda... Dá para pôr um <b>Repetir</b> dentro de outro.",
+    dica: "A pista desce, anda, sobe, anda e repete isso, então dá para colocar um <b>Repetir</b> dentro de outro.",
     mapa: [
       "................",
       ".S.###.###.G....",
@@ -204,7 +204,7 @@ const FASES = [
   {
     meta: 11, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir", "se"],
-    dica: "Na esquina, o sinal vale para quem vai subir. E virar também gasta passo.",
+    dica: "O sinal da esquina controla quem vai subir, e virar ali também gasta um passo, então pense em quando olhar o sinal.",
     mapa: [
       "................",
       "................",
@@ -221,7 +221,7 @@ const FASES = [
   {
     meta: 7, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir", "se"],
-    dica: "Uma avenida com três sinais ou a volta longa sem nenhum. Qual sai mais barato?",
+    dica: "Tem uma avenida com três sinais e uma volta longa sem nenhum, então compare quantas instruções cada caminho gasta.",
     mapa: [
       "................",
       "....G########...",
@@ -238,7 +238,7 @@ const FASES = [
   {
     meta: 7, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir", "se"],
-    dica: "Muitas ruas, muitos caminhos. Procure um que tenha um padrão para repetir.",
+    dica: "São muitas ruas e muitos caminhos, mas um deles tem um trecho que se repete.",
     mapa: [
       "................",
       "................",
@@ -255,7 +255,7 @@ const FASES = [
   {
     meta: 9, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir", "se"],
-    dica: "Virar no sinal não fura: furar é passar da faixa no vermelho. A ordem importa: virar, perguntar, andar.",
+    dica: "Cada esquina dessa escada tem um sinal. Virar ali não fura o sinal (furar é passar da faixa no vermelho), então a ordem que funciona é virar, olhar o sinal e andar.",
     mapa: [
       "................",
       "................",
@@ -272,7 +272,7 @@ const FASES = [
   {
     meta: 17, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir", "se"],
-    dica: "A última: tudo o que você aprendeu, numa rota só.",
+    dica: "É a última fase, e ela junta tudo o que apareceu até aqui numa rota só.",
     mapa: [
       "................",
       ".S#############.",

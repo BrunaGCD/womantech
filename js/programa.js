@@ -2,7 +2,7 @@
 //                                             PROGRAMA
 // =================================================================================================
 // A fita: estrutura em árvore, edição e contagem de instruções.
-// Uma peça é { tipo } ou um contêiner: { tipo, n, corpo[] } (Repetir) ou { tipo, entao[], senao[] } (Se).
+// Uma peça é { tipo } ou um contêiner: { tipo, n, corpo[] } (Repetir) ou { tipo, corpo[] } (Se).
 // Cada lista de peças é um "compartimento". O compartimento ativo é onde o próximo comando cai, e fica
 // sempre à vista: contorno forte, fundo destacado e uma vaga tracejada no fim. Nada de modo invisível.
 // Bloco entra em bloco (Se dentro de Repetir, Repetir dentro de Repetir...), em qualquer profundidade.
@@ -21,9 +21,8 @@ const COMANDOS = {
   direita: { nome: "Virar à direita", categoria: "girar", desenho: '<path d="M8 20v-8a4 4 0 0 1 4-4h6M14 4l4 4-4 4"/>' },
   esperar: { nome: "Esperar", categoria: "mover", desenho: '<path d="M9 6v12M15 6v12"/>' },
   repetir: { nome: "Repetir", categoria: "repetir", desenho: '<path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/>', novo: () => ({ tipo: "repetir", n: REPETIR_INICIAL, corpo: [] }) },
-  se: { nome: "Se o sinal estiver vermelho", categoria: "se", desenho: semaforoDoIcone(6.5, 13.5), novo: () => ({ tipo: "se", entao: [], senao: [] }) },
+  se: { nome: "Se o sinal estiver vermelho", categoria: "se", desenho: semaforoDoIcone(6.5, 13.5), novo: () => ({ tipo: "se", corpo: [] }) },
 };
-const ICONE_DO_SENAO = semaforoDoIcone(13.5, 6.5);    // marca o ramo "senão" do Se: o sinal com o verde aceso
 
 const REPETIR_INICIAL = 4;    // quantas vezes um Repetir novo começa valendo
 const REPETIR_MINIMO = 2;     // limites do briefing: de 2 a 20
@@ -49,9 +48,7 @@ function esvaziarPrograma() {
 }
 
 function compartimentosDe(peca) {
-  if (peca.corpo) return [peca.corpo];                // Repetir: um compartimento
-  if (peca.entao) return [peca.entao, peca.senao];    // Se: dois ramos
-  return [];                                          // comando simples não tem nada dentro
+  return peca.corpo ? [peca.corpo] : [];    // Repetir e Se: um compartimento; comando simples não tem nada dentro
 }
 
 function contarInstrucoes(lista) {
@@ -128,7 +125,7 @@ function montarPeca(lista, indice) {
 }
 
 // Um bloco é a cabeça (o ícone, que remove o bloco como uma peça) e o que vem depois dela, numa linha só:
-// Repetir tem o contador e o corpo; Se tem o ramo "então", a marca do senão e o ramo "senão".
+// Repetir tem o contador e o corpo; Se tem só o corpo (o que o carro faz no vermelho).
 function montarBloco(lista, indice) {
   const bloco = lista[indice];
   const elemento = document.createElement("div");
@@ -141,13 +138,7 @@ function montarBloco(lista, indice) {
   elemento.append(cabeca);
 
   if (bloco.tipo === "repetir") elemento.append(montarContador(bloco), montarCorpo(bloco.corpo, "Dentro do Repetir"));
-  if (bloco.tipo === "se") {
-    const marca = document.createElement("span");
-    marca.className = "marca";
-    marca.title = "Senão";
-    marca.innerHTML = '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + ICONE_DO_SENAO + "</svg>";
-    elemento.append(montarCorpo(bloco.entao, "Se estiver vermelho"), marca, montarCorpo(bloco.senao, "Senão"));
-  }
+  if (bloco.tipo === "se") elemento.append(montarCorpo(bloco.corpo, "Se estiver vermelho"));
   return elemento;
 }
 

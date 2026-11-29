@@ -94,7 +94,9 @@ function* percorrer(lista, fase, estado) {
     if (peca.tipo === "repetir") {
       for (let volta = 0; volta < peca.n && resultado === "continua"; volta++) resultado = yield* percorrer(peca.corpo, fase, estado);
     }
-    else if (peca.tipo === "se") resultado = yield* percorrer(sinalVermelho(fase, estado) ? peca.entao : peca.senao, fase, estado);    // consulta o sinal sem mudar nada
+    else if (peca.tipo === "se") {
+      if (sinalVermelho(fase, estado)) resultado = yield* percorrer(peca.corpo, fase, estado);    // consulta o sinal sem mudar nada; no verde, segue em frente
+    }
     else {
       if (estado.passos >= LIMITE_DE_PASSOS) return "acabou";
       const antes = { ...estado };
@@ -256,7 +258,7 @@ async function executarPrograma() {
   execucaoMudou();
   const resultado = passo.value === "continua" ? "acabou" : passo.value;          // a fita acabou e o carro não chegou
   if (resultado === "chegou" && todasAsPossibilidades(faseAtual).length > 1) {    // fase com mais de uma possibilidade: ainda falta checar
-    mostrarMensagem("chegada", "<b>Chegou!</b> Agora, será que funciona com qualquer cor de sinal?");    // primeiro a comemoração; a prova vem quando ela pedir
+    mostrarMensagem("chegada", "<b>Chegou!</b> Agora falta testar se o programa funciona com qualquer cor de sinal, no botão em cima dele.");    // primeiro a comemoração; a prova vem quando ela pedir
     mostrarChamada(botaoChecar);
     return;
   }
