@@ -24,6 +24,7 @@ const PASSOS_DE_COMANDO = {    // por comando: mostrados na primeira fase em que
   se: [
     { alvo: () => botoesDaPaleta.se, texto: "Comando novo: <b>Se</b>. Se o sinal estiver vermelho, o carro faz o que está no primeiro lado; senão, o do segundo." },
     { alvo: () => botoesDaPaleta.esperar, texto: "E agora o <b>Esperar</b> serve: o carro fica parado um passo, e o sinal troca de cor." },
+    { alvo: () => document.getElementById("palco"), texto: "Furar o sinal é passar da <b>faixa</b> no chão com o vermelho aceso. Virar e esperar na casa do sinal pode." },
   ],
 };
 

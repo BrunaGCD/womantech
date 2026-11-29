@@ -190,7 +190,7 @@ function mostrarDica() {
 // teste: o resumo do teste das possibilidades ({ acertos, total }), ou null se a fase só tem uma.
 function mostrarResultado(resultado, teste) {
   if (resultado === "saiu") mostrarMensagem("resultado", "<b>O carro saiu da pista 🙂</b> Ele fez exatamente o que você mandou.");
-  if (resultado === "furou") mostrarMensagem("resultado", "<b>O carro furou o sinal vermelho.</b> Na casa do semáforo, só dá para andar no verde.");
+  if (resultado === "furou") mostrarMensagem("resultado", "<b>O carro passou da faixa no vermelho.</b> Na casa do sinal dá para virar e esperar. Passar da faixa, só no verde.");
   if (resultado === "acabou") mostrarMensagem("resultado", "<b>O programa acabou antes da chegada.</b>");
   if (resultado !== "chegou") return;
   const usadas = contarInstrucoes(programa);

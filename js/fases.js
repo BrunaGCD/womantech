@@ -255,7 +255,7 @@ const FASES = [
   {
     meta: 9, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir", "se"],
-    dica: "Uma escada com um sinal em cada esquina. A ordem importa: virar, perguntar, andar.",
+    dica: "Virar no sinal não fura: furar é passar da faixa no vermelho. A ordem importa: virar, perguntar, andar.",
     mapa: [
       "................",
       "................",
