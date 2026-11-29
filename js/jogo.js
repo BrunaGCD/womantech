@@ -1,0 +1,311 @@
+// =================================================================================================
+//                                               JOGO
+// =================================================================================================
+// Amarra tudo: carrega a fase, liga a HUD e dispara a execução.
+"use strict";
+
+let indiceDaFase = 0;       // fase aberta agora, contando do zero
+let faseAtual = null;       // a fase já com o mapa lido (pista, largada, chegada, semáforos)
+let cenarioAtual = null;    // manchas, árvores e flores da fase
+let carro = null;           // onde o carro está e para onde aponta
+let sinais = [];            // quanto o vermelho de cada semáforo está aceso, de 0 a 1 (fracionário na troca de cor)
+
+function sortearSinais() {
+  return faseAtual.semaforos.map(() => Math.random() < 0.5);    // cor da tela parada (true = vermelho): sorteada, para não sugerir uma cor fixa
+}
+
+function carroNaLargada(fase) {
+  return {
+    c: fase.largada.c,                 // casa em que o carro está, para as regras do jogo
+    r: fase.largada.r,
+    x: fase.largada.c,                 // posição desenhada: igual à casa, fracionária no meio de um Andar
+    y: fase.largada.r,
+    dir: fase.dir,                     // 0 norte, 1 leste, 2 sul, 3 oeste
+    angulo: fase.dir * Math.PI / 2,    // ângulo desenhado: anda junto com dir, fracionário no meio de um Virar
+    tremida: 0,                        // de 1 a 0 quando o carro sai da pista
+  };
+}
+
+function desenharTudo() {
+  desenharMundo(faseAtual, cenarioAtual, sinais);
+  desenharCarro(carro);    // por último, por cima de tudo
+}
+
+// -------------------------------------------------------------------------------------------------
+//                                      MEDIDOR DE INSTRUÇÕES
+// -------------------------------------------------------------------------------------------------
+function atualizarMedidor() {
+  const usadas = contarInstrucoes(programa);
+  const meta = faseAtual.meta;
+  document.getElementById("usadas").textContent = usadas;
+  document.getElementById("meta").textContent = meta;
+  document.getElementById("medidor").classList.toggle("dentro", usadas > 0 && usadas <= meta);    // verde dentro da meta
+  document.getElementById("medidorFalado").textContent = usadas + " de " + meta + " instruções";    // o "7 / 7" lido em voz alta
+}
+
+function programaMudou() {
+  esconderMensagem();                                              // mexeu no programa: a dica ou o recado da rodada anterior sai da frente
+  mostrarChamada(null);                                            // e o botão de checar ou de próxima fase também
+  atualizarMedidor();                                              // antes da fita: o número muda de largura, e a fita rola já na largura certa
+  desenharFita();
+  botaoExecutar.disabled = programa.length === 0 || executando;    // fita vazia não tem o que executar
+}
+
+// -------------------------------------------------------------------------------------------------
+//                                        PALETA DE COMANDOS
+// -------------------------------------------------------------------------------------------------
+// Todos os botões são criados uma vez; cada fase só esconde os que ela ainda não usa (fases.js).
+const botoesDaPaleta = {};    // um botão por tipo de comando
+
+function montarPaleta() {
+  const paleta = document.getElementById("paleta");
+  Object.keys(COMANDOS).forEach(tipo => {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "botao cat-" + COMANDOS[tipo].categoria;
+    botao.innerHTML = iconeDoComando(tipo);                   // só o ícone: a seta já diz o que o comando faz
+    botao.title = COMANDOS[tipo].nome;                        // o nome aparece ao passar o mouse
+    botao.setAttribute("aria-label", COMANDOS[tipo].nome);    // e é o que o leitor de tela fala
+    botao.addEventListener("click", () => adicionarComando(tipo));
+    paleta.appendChild(botao);
+    botoesDaPaleta[tipo] = botao;
+  });
+}
+
+function mostrarComandosDaFase() {
+  Object.entries(botoesDaPaleta).forEach(([tipo, botao]) => botao.hidden = !faseAtual.comandos.includes(tipo));
+}
+
+// -------------------------------------------------------------------------------------------------
+//                                         TRILHA DE FASES
+// -------------------------------------------------------------------------------------------------
+// Uma pastilha por fase: a atual maior e rosa, as concluídas com estrela, as liberadas com o número, as
+// bloqueadas com cadeado. Uma fase se libera quando a anterior é concluída (estrela). "Liberar todas as
+// fases", nas configurações, abre todas: para a monitora pular de fase e para testar.
+const estrelasGanhas = FASES.map(() => false);    // vira true quando a fase é concluída: dentro da meta e em todas as possibilidades
+let todasLiberadas = false;
+const CADEADO = '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+function faseLiberada(indice) {
+  return todasLiberadas || indice === 0 || estrelasGanhas[indice - 1];
+}
+const ESTRELA = '<svg class="icone cheio" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
+
+function montarTrilha() {
+  const trilha = document.getElementById("trilha");
+  trilha.replaceChildren();
+  FASES.forEach((fase, indice) => {
+    const pastilha = document.createElement("button");
+    pastilha.type = "button";
+    pastilha.className = "botao pastilha" + (estrelasGanhas[indice] ? " vencida" : "");
+    const bloqueada = !faseLiberada(indice) && indice !== indiceDaFase;
+    pastilha.innerHTML = bloqueada ? CADEADO : estrelasGanhas[indice] && indice !== indiceDaFase ? ESTRELA : String(indice + 1);    // a atual mostra o número mesmo se já venceu
+    pastilha.setAttribute("aria-label", "Fase " + (indice + 1) + (estrelasGanhas[indice] ? ", com estrela" : bloqueada ? ", bloqueada" : ""));
+    pastilha.disabled = bloqueada;
+    if (bloqueada) pastilha.title = "Conclua a fase " + indice + " para liberar";
+    if (indice === indiceDaFase) pastilha.setAttribute("aria-current", "step");
+    pastilha.addEventListener("click", () => carregarFase(indice));
+    trilha.appendChild(pastilha);
+  });
+}
+
+// -------------------------------------------------------------------------------------------------
+//                                     TAMANHO DA TELA DO JOGO
+// -------------------------------------------------------------------------------------------------
+// A HUD (CSS) decide quanto espaço sobra para o palco; aqui o mundo é encaixado nesse espaço.
+// Roda de novo sempre que a janela muda de tamanho ou o celular gira.
+const palco = document.getElementById("palco");
+
+function enquadrarEDesenhar() {
+  const areaDaTela = tela.getBoundingClientRect();
+  const areaDoPalco = palco.getBoundingClientRect();
+  enquadrarMundo({ left: areaDoPalco.left - areaDaTela.left, top: areaDoPalco.top - areaDaTela.top, width: areaDoPalco.width, height: areaDoPalco.height });    // posição do palco dentro do canvas
+  desenharTudo();    // mudar o tamanho do canvas apaga o desenho
+}
+
+// -------------------------------------------------------------------------------------------------
+//                                             MENSAGEM
+// -------------------------------------------------------------------------------------------------
+// Um lugar só para tudo o que o jogo diz, grudado no meio do topo: a dica e o resultado da rodada.
+// A dica aparece quando a fase abre e volta pelo "?"; qualquer mexida no programa tira a mensagem.
+const mensagem = document.getElementById("mensagem");
+const textoMensagem = document.getElementById("textoMensagem");
+const botaoProxima = document.getElementById("botaoProxima");
+let conteudoDaMensagem = null;    // "dica", "resultado" ou null (fechada)
+
+function mostrarMensagem(conteudo, html) {
+  conteudoDaMensagem = conteudo;
+  textoMensagem.innerHTML = html;    // texto fixo do jogo ou de fases.js, com <b> para destacar comando
+  mensagem.hidden = false;
+}
+
+// As chamadas: botões grandes colados em cima do console, um de cada vez. "Checar" quando o carro chegou
+// numa fase com semáforo e falta o teste das possibilidades; "próxima fase" quando a fase foi concluída.
+// Ficam até a jogadora mexer no programa, rodar de novo, reiniciar ou trocar de fase (fechar a mensagem
+// não as tira). null esconde as duas.
+const botaoChecar = document.getElementById("botaoChecar");
+
+function mostrarChamada(botao) {
+  [botaoChecar, botaoProxima].forEach(cada => cada.hidden = cada !== botao);
+  if (botao) botao.focus({ preventScroll: true });    // quem joga pelo teclado já cai nele
+}
+
+function esconderMensagem() {
+  conteudoDaMensagem = null;
+  mensagem.hidden = true;
+}
+
+function mostrarDica() {
+  if (dicasLigadas) mostrarMensagem("dica", faseAtual.dica);
+}
+
+// Chegar é uma coisa; passar de fase é outra. Para passar (estrela e próxima fase liberada), as duas
+// metas: no máximo a meta de instruções e, em fase com semáforo, chegar em todas as possibilidades.
+// teste: o resumo do teste das possibilidades ({ acertos, total }), ou null se a fase só tem uma.
+function mostrarResultado(resultado, teste) {
+  if (resultado === "saiu") mostrarMensagem("resultado", "<b>O carro saiu da pista 🙂</b> Ele fez exatamente o que você mandou.");
+  if (resultado === "furou") mostrarMensagem("resultado", "<b>O carro furou o sinal vermelho.</b> Na casa do semáforo, só dá para andar no verde.");
+  if (resultado === "acabou") mostrarMensagem("resultado", "<b>O programa acabou antes da chegada.</b>");
+  if (resultado !== "chegou") return;
+  const usadas = contarInstrucoes(programa);
+  const naMeta = usadas <= faseAtual.meta;
+  const emTodas = !teste || teste.acertos === teste.total;
+  if (naMeta && emTodas) {
+    estrelasGanhas[indiceDaFase] = true;
+    montarTrilha();                                                           // a estrela aparece e a próxima fase se libera
+    const possibilidades = teste ? ", e funcionou nas " + teste.total + " possibilidades" : "";
+    mostrarMensagem("resultado", "<b>Fase concluída!</b> " + usadas + " instruções, dentro da meta" + possibilidades + ".");
+    mostrarChamada(indiceDaFase < FASES.length - 1 ? botaoProxima : null);    // na última fase não há para onde ir
+    return;
+  }
+  const faltas = [];                                                          // o que falta para passar de fase
+  if (!emTodas) faltas.push("Funcionou em " + teste.acertos + " das " + teste.total + " possibilidades.");
+  if (!naMeta) faltas.push((emTodas ? "" : "E ") + "para passar de fase, use no máximo " + faseAtual.meta + " instruções (você usou " + usadas + ").");
+  const titulo = emTodas ? "Chegou!" : "Chegou, mas foi sorte!";
+  mostrarMensagem("resultado", "<b>" + titulo + "</b> " + faltas.join(" ").replace(/^para/, "Para"));
+}
+
+botaoProxima.addEventListener("click", () => carregarFase(indiceDaFase + 1));
+botaoChecar.addEventListener("click", checarPossibilidades);
+
+// -------------------------------------------------------------------------------------------------
+//                                 TESTE DE TODAS AS POSSIBILIDADES
+// -------------------------------------------------------------------------------------------------
+// No lugar da mensagem, que fica vazio durante a execução: a fração (qual possibilidade está rodando)
+// e um quadradinho por possibilidade, verde com ✓ se deu certo, vermelho com ✕ se deu errado, contorno
+// rosa na que está rodando. O mundo escurece um pouco enquanto isso: é um teste, não a rodada de verdade.
+const jogo = document.getElementById("jogo");
+const teste = document.getElementById("teste");
+const casosDoTeste = document.getElementById("testeCasos");
+const CERTO = '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ERRADO = '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+
+function mostrarTeste(total) {
+  document.getElementById("testeTotal").textContent = total;
+  document.getElementById("testeFalado").textContent = "Testando o programa nas " + total + " possibilidades de sinal";
+  casosDoTeste.replaceChildren(...Array.from({ length: total }, () => document.createElement("span")));
+  jogo.classList.add("testando");
+  teste.hidden = false;
+}
+
+function marcarTeste(indice, acertos) {    // indice: a possibilidade que vai rodar agora
+  const casos = [...casosDoTeste.children];
+  document.getElementById("testeAtual").textContent = Math.min(indice + 1, casos.length);
+  casos.forEach((caso, i) => {
+    const testado = i < acertos.length;
+    caso.className = "caso" + (testado ? (acertos[i] ? " certo" : " errado") : "") + (i === indice ? " agora" : "");
+    caso.innerHTML = testado ? (acertos[i] ? CERTO : ERRADO) : "";
+  });
+}
+
+function esconderTeste() {
+  teste.hidden = true;
+  jogo.classList.remove("testando");
+}
+document.getElementById("fecharMensagem").addEventListener("click", esconderMensagem);
+
+// -------------------------------------------------------------------------------------------------
+//                                          CONFIGURAÇÕES
+// -------------------------------------------------------------------------------------------------
+// Cada opção é uma linha no painel e uma variável aqui. Desligar as dicas some com a dica e com o "?".
+let dicasLigadas = true;
+const botaoDica = document.getElementById("botaoDica");
+const configuracoes = document.getElementById("configuracoes");
+const interruptorDicas = document.getElementById("interruptorDicas");
+
+botaoDica.addEventListener("click", () => {
+  if (conteudoDaMensagem === "dica") esconderMensagem();    // o "?" abre e fecha a dica
+  else mostrarDica();
+});
+document.getElementById("botaoConfiguracoes").addEventListener("click", () => configuracoes.showModal());    // modal: Esc fecha e o foco fica preso no painel
+document.getElementById("fecharConfiguracoes").addEventListener("click", () => configuracoes.close());
+document.getElementById("interruptorLiberar").addEventListener("click", evento => {
+  todasLiberadas = !todasLiberadas;
+  evento.currentTarget.setAttribute("aria-checked", String(todasLiberadas));
+  montarTrilha();
+});
+interruptorDicas.addEventListener("click", () => {
+  dicasLigadas = !dicasLigadas;
+  interruptorDicas.setAttribute("aria-checked", String(dicasLigadas));
+  botaoDica.hidden = !dicasLigadas;
+  if (!dicasLigadas && conteudoDaMensagem === "dica") esconderMensagem();
+});
+
+// -------------------------------------------------------------------------------------------------
+//                                   EXECUTAR, REINICIAR E LIMPAR
+// -------------------------------------------------------------------------------------------------
+// Durante a execução o console escurece inteiro e não aceita clique nem teclado. Só o reiniciar e a
+// trilha de fases continuam valendo: são o jeito de parar um programa comprido no meio.
+const botaoExecutar = document.getElementById("botaoExecutar");
+const botaoLimpar = document.getElementById("botaoLimpar");
+
+function execucaoMudou() {
+  document.getElementById("paleta").inert = executando;
+  fita.inert = executando;
+  botaoLimpar.disabled = executando;
+  botaoExecutar.disabled = executando || programa.length === 0;
+  if (executando) {
+    esconderMensagem();
+    mostrarChamada(null);
+  }
+  desenharFita();    // põe ou tira o destaque da peça que está rodando
+}
+
+botaoExecutar.addEventListener("click", executarPrograma);
+document.getElementById("botaoReiniciar").addEventListener("click", () => {
+  interromperExecucao();
+  carro = carroNaLargada(faseAtual);    // o carro volta para a largada; o programa fica
+  sinais = sortearSinais().map(Number);
+  execucaoMudou();
+  esconderMensagem();
+  mostrarChamada(null);
+  desenharTudo();
+});
+botaoLimpar.addEventListener("click", () => {
+  esvaziarPrograma();
+  programaMudou();
+});
+
+// -------------------------------------------------------------------------------------------------
+//                                          CARGA DA FASE
+// -------------------------------------------------------------------------------------------------
+function carregarFase(indice) {
+  interromperExecucao();                                         // trocar de fase no meio de uma execução para tudo
+  indiceDaFase = indice;
+  faseAtual = lerMapa(FASES[indice]);
+  cenarioAtual = gerarCenario(faseAtual, 1000 + indice * 77);    // semente por fase: mesmo cenário sempre
+  carro = carroNaLargada(faseAtual);
+  sinais = sortearSinais().map(Number);
+  mostrarComandosDaFase();                                       // os botões chegam aos poucos, fase a fase
+  esvaziarPrograma();                                            // fase nova, fita vazia
+  execucaoMudou();
+  desenharTudo();
+  programaMudou();
+  montarTrilha();
+  mostrarDica();                                                 // toda fase abre com a dica
+}
+
+montarPaleta();
+carregarFase(0);
+enquadrarEDesenhar();
+new ResizeObserver(enquadrarEDesenhar).observe(palco);    // janela redimensionada, celular girado, fonte que terminou de carregar
