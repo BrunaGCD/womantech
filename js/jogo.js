@@ -91,10 +91,19 @@ function faseLiberada(indice) {
 }
 const ESTRELA = '<svg class="icone cheio" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
 
+// A trilha mostra uma linha de 8 fases por vez. A linha seguinte só aparece (seta › no fim) quando a
+// primeira fase dela é liberada: as fases desafio surgem depois da 8. A seta ‹ volta.
+const FASES_POR_LINHA = 8;
+let linhaDaTrilha = 0;    // a linha que a trilha está mostrando (muda ao abrir uma fase, ou pelas setas)
+
 function montarTrilha() {
   const trilha = document.getElementById("trilha");
   trilha.replaceChildren();
-  FASES.forEach((fase, indice) => {
+  const primeira = linhaDaTrilha * FASES_POR_LINHA;
+  const temProximaLinha = primeira + FASES_POR_LINHA < FASES.length && faseLiberada(primeira + FASES_POR_LINHA);
+  if (linhaDaTrilha > 0) trilha.appendChild(montarSeta(-1));
+  FASES.slice(primeira, primeira + FASES_POR_LINHA).forEach((fase, posicao) => {
+    const indice = primeira + posicao;
     const pastilha = document.createElement("button");
     pastilha.type = "button";
     pastilha.className = "botao pastilha" + (estrelasGanhas[indice] ? " vencida" : "");
@@ -107,6 +116,23 @@ function montarTrilha() {
     pastilha.addEventListener("click", () => carregarFase(indice));
     trilha.appendChild(pastilha);
   });
+  if (temProximaLinha) trilha.appendChild(montarSeta(1));
+}
+
+function montarSeta(sentido) {    // -1: linha de antes; 1: linha seguinte
+  const seta = document.createElement("button");
+  seta.type = "button";
+  seta.className = "botao seta";
+  seta.innerHTML = '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + (sentido < 0 ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6") + '"/></svg>';
+  const primeira = (linhaDaTrilha + sentido) * FASES_POR_LINHA;
+  const rotulo = "Fases " + (primeira + 1) + " a " + Math.min(primeira + FASES_POR_LINHA, FASES.length);
+  seta.title = rotulo;
+  seta.setAttribute("aria-label", rotulo);
+  seta.addEventListener("click", () => {
+    linhaDaTrilha += sentido;
+    montarTrilha();
+  });
+  return seta;
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -301,6 +327,7 @@ botaoLimpar.addEventListener("click", () => {
 function carregarFase(indice) {
   interromperExecucao();                                                      // trocar de fase no meio de uma execução para tudo
   indiceDaFase = indice;
+  linhaDaTrilha = Math.floor(indice / FASES_POR_LINHA);                       // a trilha mostra a linha da fase aberta
   faseAtual = lerMapa(FASES[indice]);
   cenarioAtual = gerarCenario(faseAtual, 1000 + indice * 77);                 // semente por fase: mesmo cenário sempre
   carro = carroNaLargada(faseAtual);
