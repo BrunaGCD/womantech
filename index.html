@@ -337,6 +337,30 @@ button:focus-visible{outline:3px solid var(--hud-texto); outline-offset:3px}
 #botaoTelaCheia .sair, :fullscreen #botaoTelaCheia .entrar{display:none}
 :fullscreen #botaoTelaCheia .sair{display:inline}
 
+/* ---------- tutorial ---------- */
+/* Um diálogo do tamanho da tela, transparente. O destaque é um retângulo vazado sobre o alvo: a sombra
+   enorme dele escurece todo o resto. O balão é uma bandeja com a frase, a contagem, pular e próximo. */
+.tutorial{
+  position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
+  margin:0; padding:0; border:0; background:transparent; overflow:hidden;
+  font-family:var(--f-display); font-weight:600; color:var(--hud-texto);
+}
+.tutorial::backdrop{background:transparent}
+.destaque{
+  position:absolute; box-shadow:0 0 0 3px var(--estado-ativo), 0 0 0 200vmax rgba(20,10,20,.72);    /* o contorno rosa é o "aqui"; a primeira sombra fica por cima */
+  transition:left .25s, top .25s, width .25s, height .25s, border-radius .25s;
+}
+.balao{
+  position:absolute; flex-direction:column; align-items:stretch; width:min(26em, calc(100vw - 24px));
+  font-size:var(--texto-corpo); line-height:1.3;
+}
+.balao p{margin:0 0 0 calc(var(--folga) * .5)}
+.balao b{font-weight:inherit; color:var(--destaque)}
+.balao .linha{display:flex; align-items:center; gap:var(--folga)}
+.balao .contagem{flex:1; margin-left:calc(var(--folga) * .5); opacity:.7; font-variant-numeric:tabular-nums}
+.balao .principal{--lado:calc(var(--u) * .6)}        /* do tamanho dos utilitários */
+@media (prefers-reduced-motion:reduce){.destaque{transition:none}}
+
 /* ---------- configurações ---------- */
 .painel{
   --lado-dentro:calc(var(--u) * .6);
@@ -400,7 +424,7 @@ button:focus-visible{outline:3px solid var(--hud-texto); outline-offset:3px}
         <button type="button" class="botao utilitario" id="botaoTelaCheia" title="Tela cheia" aria-label="Tela cheia" hidden>
           <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="entrar" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="sair" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
         </button>
-        <button type="button" class="botao utilitario" id="botaoDica" title="Dica" aria-label="Mostrar a dica da fase">
+        <button type="button" class="botao utilitario" id="botaoDica" title="Dica" aria-label="Mostrar a dica da fase" hidden>
           <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 8.5a4 4 0 1 1 6 3.4c-1.3.8-2 1.6-2 3.1M12 19.5v.01"/></svg>
         </button>
         <button type="button" class="botao utilitario" id="botaoConfiguracoes" title="Configurações" aria-label="Configurações">
@@ -461,12 +485,33 @@ button:focus-visible{outline:3px solid var(--hud-texto); outline-offset:3px}
       </button>
     </div>
     <div class="linha">
+      <span class="opcao" id="rotuloTutorial">Tutorial</span>
+      <button type="button" class="botao interruptor" id="interruptorTutorial" role="switch" aria-checked="true" aria-labelledby="rotuloTutorial"></button>
+    </div>
+    <div class="linha">
       <span class="opcao" id="rotuloDicas">Dicas</span>
-      <button type="button" class="botao interruptor" id="interruptorDicas" role="switch" aria-checked="true" aria-labelledby="rotuloDicas"></button>
+      <button type="button" class="botao interruptor" id="interruptorDicas" role="switch" aria-checked="false" aria-labelledby="rotuloDicas"></button>
     </div>
     <div class="linha">
       <span class="opcao" id="rotuloLiberar">Liberar todas as fases</span>
       <button type="button" class="botao interruptor" id="interruptorLiberar" role="switch" aria-checked="false" aria-labelledby="rotuloLiberar"></button>
+    </div>
+  </dialog>
+
+  <dialog class="tutorial" id="tutorial" aria-labelledby="tutorialTexto">
+    <div class="destaque" id="tutorialDestaque"></div>
+    <div class="bandeja balao" id="tutorialBalao">
+      <p id="tutorialTexto"></p>
+      <div class="linha">
+        <span class="contagem" id="tutorialContagem"></span>
+        <button type="button" class="botao utilitario" id="tutorialPular" title="Pular o tutorial" aria-label="Pular o tutorial">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg>
+        </button>
+        <button type="button" class="botao principal" id="tutorialProximo" title="Próximo" aria-label="Próximo">
+          <svg class="icone seguir" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+          <svg class="icone entendi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </button>
+      </div>
     </div>
   </dialog>
 
@@ -482,6 +527,7 @@ button:focus-visible{outline:3px solid var(--hud-texto); outline-offset:3px}
 <script src="js/desenho.js"></script>
 <script src="js/programa.js"></script>
 <script src="js/execucao.js"></script>
+<script src="js/tutorial.js"></script>
 <script src="js/jogo.js"></script>
 
 </body>

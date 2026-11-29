@@ -228,7 +228,8 @@ document.getElementById("fecharMensagem").addEventListener("click", esconderMens
 //                                          CONFIGURAÇÕES
 // -------------------------------------------------------------------------------------------------
 // Cada opção é uma linha no painel e uma variável aqui. Desligar as dicas some com a dica e com o "?".
-let dicasLigadas = true;
+// Dicas desligadas por padrão (o tutorial mostra onde ligar); tutorial ligado (tutorial.js).
+let dicasLigadas = false;
 const botaoDica = document.getElementById("botaoDica");
 const configuracoes = document.getElementById("configuracoes");
 const interruptorDicas = document.getElementById("interruptorDicas");
@@ -243,6 +244,14 @@ document.getElementById("interruptorLiberar").addEventListener("click", evento =
   todasLiberadas = !todasLiberadas;
   evento.currentTarget.setAttribute("aria-checked", String(todasLiberadas));
   montarTrilha();
+});
+document.getElementById("interruptorTutorial").addEventListener("click", evento => {
+  tutorialLigado = !tutorialLigado;
+  evento.currentTarget.setAttribute("aria-checked", String(tutorialLigado));
+  if (tutorialLigado) {                                     // religou: o tour aparece na hora
+    configuracoes.close();
+    comecarTutorial();
+  }
 });
 interruptorDicas.addEventListener("click", () => {
   dicasLigadas = !dicasLigadas;
@@ -290,20 +299,21 @@ botaoLimpar.addEventListener("click", () => {
 //                                          CARGA DA FASE
 // -------------------------------------------------------------------------------------------------
 function carregarFase(indice) {
-  interromperExecucao();                                         // trocar de fase no meio de uma execução para tudo
+  interromperExecucao();                                                      // trocar de fase no meio de uma execução para tudo
   indiceDaFase = indice;
   faseAtual = lerMapa(FASES[indice]);
-  cenarioAtual = gerarCenario(faseAtual, 1000 + indice * 77);    // semente por fase: mesmo cenário sempre
+  cenarioAtual = gerarCenario(faseAtual, 1000 + indice * 77);                 // semente por fase: mesmo cenário sempre
   carro = carroNaLargada(faseAtual);
   sinais = sortearSinais().map(Number);
-  mostrarComandosDaFase();                                       // os botões chegam aos poucos, fase a fase
-  if (palcoAtual) enquadrarMundo(palcoAtual);                    // cada pista ocupa um pedaço da grade: a câmera do celular muda
-  esvaziarPrograma();                                            // fase nova, fita vazia
+  mostrarComandosDaFase();                                                    // os botões chegam aos poucos, fase a fase
+  if (palcoAtual) enquadrarMundo(palcoAtual);                                 // cada pista ocupa um pedaço da grade: a câmera do celular muda
+  esvaziarPrograma();                                                         // fase nova, fita vazia
   execucaoMudou();
   desenharTudo();
   programaMudou();
   montarTrilha();
-  mostrarDica();                                                 // toda fase abre com a dica
+  mostrarDica();                                                              // toda fase abre com a dica (se as dicas estiverem ligadas)
+  if (document.getElementById("inicio").hidden) apresentarComandosNovos();    // comando que aparece pela primeira vez: passo do tutorial
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -344,6 +354,7 @@ document.getElementById("botaoJogar").addEventListener("click", () => {
   document.getElementById("inicio").hidden = true;
   if (podeTelaCheia && matchMedia("(pointer: coarse)").matches) entrarEmTelaCheia();    // tela de toque: celular e tablet
   botoesDaPaleta.andar.focus({ preventScroll: true });                                  // quem joga pelo teclado começa pelo primeiro comando
+  comecarTutorial();
 });
 
 montarPaleta();
