@@ -11,15 +11,15 @@ const PASSOS_DO_COMECO = [
   { alvo: () => document.getElementById("palco"), texto: "O objetivo é levar o carro até a bandeira, e ele só faz o que você mandar, na ordem em que você mandar." },
   { alvo: () => document.getElementById("paleta"), texto: "Esses são os comandos: é só clicar em um deles para colocá-lo no seu programa." },
   { alvo: () => document.getElementById("fita"), texto: "Aqui fica o seu programa, que o carro segue da esquerda para a direita. Para tirar uma peça, é só clicar nela." },
-  { alvo: () => document.getElementById("medidor"), texto: "Aqui fica quantas instruções você já usou e, depois da barra, a meta da fase: para passar, você não pode usar mais do que ela." },
+  { alvo: () => document.getElementById("medidor"), texto: "Quantos comandos você usou e o limite da fase. Para passar, não ultrapasse o limite." },
   { alvo: () => document.querySelector(".acoes"), texto: "O botão rosa roda o programa, e os dois de cima dele servem para voltar o carro para a largada e para apagar o programa inteiro." },
-  { alvo: () => document.getElementById("trilha"), texto: "Essas são as fases, e a próxima só libera quando você passar desta." },
+  { alvo: () => document.getElementById("trilha"), texto: "Essas são as fases, e a próxima só libera quando você passar desta. Há mais fases de desafio se você conseguir passar de todas estas." },
   { alvo: () => document.getElementById("botaoConfiguracoes"), texto: "<b>Travou numa fase?</b> Aqui na engrenagem dá para ligar as <b>dicas</b>, que começam desligadas (cada fase tem a sua). Também é por aqui que dá para desligar este tutorial.", importante: true },
 ];
 
 const PASSOS_DE_COMANDO = {    // por comando: mostrados na primeira fase em que ele aparece
   repetir: [
-    { alvo: () => botoesDaPaleta.repetir, texto: "Comando novo: <b>Repetir</b>. Ele roda o que estiver dentro dele quantas vezes você escolher no − e no +." },
+    { alvo: () => botoesDaPaleta.repetir, texto: "Comando novo: <b>Repetir</b>. Ele roda o que estiver dentro dele quantas vezes você escolher." },
   ],
   se: [
     { alvo: () => botoesDaPaleta.se, texto: "Comando novo: <b>Se</b>. Ele olha o sinal da casa onde o carro está, e só faz o que está dentro dele se o sinal estiver vermelho." },

@@ -27,12 +27,13 @@ function carroNaLargada(fase) {
 }
 
 const inicio = document.getElementById("inicio");
+const fim = document.getElementById("fim");
 const cenarioDaCapa = gerarCenario(PAISAGEM_DA_CAPA, 2026);
 
 function desenharTudo() {
-  if (!inicio.hidden) return desenharPaisagem(cenarioDaCapa);    // tela inicial: sem pista e sem carro
+  if (!inicio.hidden || !fim.hidden) return desenharPaisagem(cenarioDaCapa);    // tela inicial e parabéns: sem pista e sem carro atrás do cartão
   desenharMundo(faseAtual, cenarioAtual, sinais);
-  desenharCarro(carro);                                          // por último, por cima de tudo
+  desenharCarro(carro);                                                         // por último, por cima de tudo
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -44,7 +45,7 @@ function atualizarMedidor() {
   document.getElementById("usadas").textContent = usadas;
   document.getElementById("meta").textContent = meta;
   document.getElementById("medidor").classList.toggle("dentro", usadas > 0 && usadas <= meta);    // verde dentro da meta
-  document.getElementById("medidorFalado").textContent = usadas + " de " + meta + " instruções";    // o "7 / 7" lido em voz alta
+  document.getElementById("medidorFalado").textContent = usadas + " de " + meta + " comandos";    // o "7 / 7" lido em voz alta
 }
 
 function programaMudou() {
@@ -202,13 +203,14 @@ function mostrarResultado(resultado, teste) {
   const emTodas = !teste || teste.acertos === teste.total;
   if (naMeta && emTodas) {
     estrelasGanhas[indiceDaFase] = true;
-    montarTrilha();                                                           // a estrela aparece e a próxima fase se libera
+    montarTrilha();       // a estrela aparece e a próxima fase se libera
     const possibilidades = teste ? ", e ele funcionou nas " + teste.total + " possibilidades de sinal" : "";
-    mostrarMensagem("resultado", "<b>Fase concluída!</b> O programa usou " + usadas + " instruções (a meta era " + faseAtual.meta + ")" + possibilidades + ".");
-    mostrarChamada(indiceDaFase < FASES.length - 1 ? botaoProxima : null);    // na última fase não há para onde ir
+    mostrarMensagem("resultado", "<b>Fase concluída!</b> O programa usou " + usadas + " comandos (o limite era " + faseAtual.meta + ")" + possibilidades + ".");
+    if (indiceDaFase < FASES.length - 1) mostrarChamada(botaoProxima);
+    else mostrarFim();    // passou da última: parabéns
     return;
   }
-  const meta = "para passar de fase, o programa pode ter no máximo " + faseAtual.meta + " instruções (o seu tem " + usadas + ")";    // o que falta para passar
+  const meta = "para passar de fase, o programa pode ter no máximo " + faseAtual.meta + " comandos (o seu tem " + usadas + ")";    // o que falta para passar
   if (emTodas) mostrarMensagem("resultado", "<b>Chegou!</b> Mas " + meta + ".");
   else mostrarMensagem("resultado", "<b>Chegou, mas foi sorte!</b> O programa funcionou em " + teste.acertos + " das " + teste.total + " possibilidades de sinal" + (naMeta ? "." : ", e " + meta + "."));
 }
@@ -382,6 +384,24 @@ botaoTelaCheia.hidden = !podeTelaCheia;    // iPhone: o navegador não deixa, en
 botaoTelaCheia.addEventListener("click", () => emTelaCheia() ? sairDaTelaCheia() : entrarEmTelaCheia());
 document.addEventListener("fullscreenchange", telaCheiaMudou);
 document.addEventListener("webkitfullscreenchange", telaCheiaMudou);
+
+// Depois da última fase: o cartão de parabéns. Continuar volta para a tela inicial com o jogo zerado
+// (sem estrelas, tutorial do começo), como se fosse a primeira vez. As configurações ficam como estão.
+
+function mostrarFim() {
+  fim.hidden = false;
+  desenharTudo();
+  document.getElementById("botaoContinuar").focus();
+}
+
+document.getElementById("botaoContinuar").addEventListener("click", () => {
+  fim.hidden = true;
+  estrelasGanhas.fill(false);
+  comandosApresentados.clear();
+  inicio.hidden = false;
+  carregarFase(0);
+  document.getElementById("botaoJogar").focus();
+});
 
 document.getElementById("botaoJogar").addEventListener("click", () => {
   inicio.hidden = true;

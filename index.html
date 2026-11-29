@@ -316,11 +316,12 @@ button:focus-visible{outline:3px solid var(--hud-texto); outline-offset:3px}
 .caso.errado{background:var(--sem-red)}              /* deu errado: o vermelho do semáforo */
 .jogo.testando #cv{filter:brightness(.72)}           /* o mundo escurece: é um teste, não a rodada de verdade */
 
-/* ---------- tela inicial ---------- */
-/* O nome do jogo e um botão de jogar, por cima do gramado da fase 1. A HUD só aparece depois. */
-.inicio{position:absolute; inset:0; display:grid; place-items:center; padding:var(--m)}
-.jogo:has(> .inicio:not([hidden])) .hud{visibility:hidden}       /* escondida também do teclado e do leitor de tela */
-.jogo:has(> .inicio:not([hidden])) #cv{filter:brightness(.8)}
+/* ---------- tela inicial e tela de parabéns ---------- */
+/* Um cartão no meio, com um título e um botão. A tela inicial fica por cima do gramado sem pista; a de
+   parabéns, por cima da última fase. A HUD some enquanto um deles estiver aberto. */
+.cartaz{position:absolute; inset:0; display:grid; place-items:center; padding:var(--m)}
+.jogo:has(> .cartaz:not([hidden])) .hud{visibility:hidden}       /* escondida também do teclado e do leitor de tela */
+.jogo:has(> .cartaz:not([hidden])) #cv{filter:brightness(.8)}
 .capa{
   flex-direction:column; gap:calc(var(--u) * .3);
   padding:calc(var(--u) * .4) calc(var(--u) * .7) calc(var(--u) * .5);
@@ -330,6 +331,7 @@ button:focus-visible{outline:3px solid var(--hud-texto); outline-offset:3px}
   text-shadow:0 4px 0 rgba(0,0,0,.3); white-space:nowrap;
 }
 .capa h1 b{font-weight:inherit; color:var(--destaque)}
+.capa p{margin:0; font-size:var(--texto-corpo)}
 
 /* tela cheia: o botão mostra "entrar" ou "sair", conforme o estado */
 #botaoTelaCheia .sair, :fullscreen #botaoTelaCheia .entrar{display:none}
@@ -440,7 +442,7 @@ button:focus-visible{outline:3px solid var(--hud-texto); outline-offset:3px}
     <div class="bandeja paleta" id="paleta" role="group" aria-label="Comandos"></div>
 
     <div class="bandeja programa">
-      <p class="medidor" id="medidor" title="Instruções usadas / meta da fase">
+      <p class="medidor" id="medidor" title="Comandos usados / limite da fase">
         <span class="usadas" id="usadas" aria-hidden="true">0</span>
         <span class="barra" aria-hidden="true">/</span>
         <span class="meta" id="meta" aria-hidden="true">7</span>
@@ -470,11 +472,21 @@ button:focus-visible{outline:3px solid var(--hud-texto); outline-offset:3px}
     </div>
   </div>
 
-  <section class="inicio" id="inicio" aria-labelledby="nomeDoJogo">
+  <section class="cartaz" id="inicio" aria-labelledby="nomeDoJogo">
     <div class="bandeja capa">
       <h1 id="nomeDoJogo">Rota <b>Exata</b></h1>
       <button type="button" class="botao principal" id="botaoJogar" title="Jogar" aria-label="Jogar">
         <svg class="icone cheio" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="cartaz" id="fim" aria-labelledby="tituloDoFim" hidden>
+    <div class="bandeja capa">
+      <h1 id="tituloDoFim"><b>Parabéns!</b></h1>
+      <p>Você passou de todas as fases.</p>
+      <button type="button" class="botao principal" id="botaoContinuar" title="Continuar" aria-label="Continuar">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
       </button>
     </div>
   </section>

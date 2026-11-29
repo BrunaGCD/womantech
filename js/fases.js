@@ -50,7 +50,7 @@ const FASES = [
   {
     meta: 2, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir"],
-    dica: "Doze <b>Andar</b> funcionam, mas o <b>Repetir</b> faz a mesma coisa com 2 instruções: ele roda o que estiver dentro dele quantas vezes você mandar.",
+    dica: "Doze <b>Andar</b> funcionam, mas o <b>Repetir</b> faz a mesma coisa com 2 comandos: ele roda o que estiver dentro dele quantas vezes você mandar.",
     mapa: [
       "................",
       "................",
@@ -170,7 +170,7 @@ const FASES = [
   {
     meta: 10, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir", "se"],
-    dica: "Tem dois caminhos até a bandeira, e o mais curto nem sempre é o que gasta menos instruções.",
+    dica: "Tem dois caminhos até a bandeira, e o mais curto nem sempre é o que gasta menos comandos.",
     mapa: [
       "................",
       "................",
@@ -221,7 +221,7 @@ const FASES = [
   {
     meta: 7, dir: 1,
     comandos: ["andar", "esquerda", "direita", "esperar", "repetir", "se"],
-    dica: "Tem uma avenida com três sinais e uma volta longa sem nenhum, então compare quantas instruções cada caminho gasta.",
+    dica: "Tem uma avenida com três sinais e uma volta longa sem nenhum, então compare quantos comandos cada caminho gasta.",
     mapa: [
       "................",
       "....G########...",
